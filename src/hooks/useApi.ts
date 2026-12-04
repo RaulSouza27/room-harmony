@@ -23,6 +23,25 @@ export const keys = {
   complaintQuota: ["complaintQuota"] as const,
   expiringAlerts: (userId?: string) => ["expiringAlerts", userId ?? "all"] as const,
   changelog: (audience?: "ADMIN" | "LOCADOR") => ["changelog", audience ?? "default"] as const,
+  myCreditPackages: ["creditPackages", "my"] as const,
+  allCreditPackages: (params?: { status?: string; unitId?: number; userId?: number }) =>
+    ["creditPackages", "all", params ?? {}] as const,
+  creditPackageStats: ["creditPackageStats"] as const,
+  myCreditTransactions: (params?: {
+    unitId?: number;
+    type?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => ["creditTransactions", "my", params ?? {}] as const,
+  allCreditTransactionsPaged: (params: {
+    page: number;
+    size: number;
+    userId?: number;
+    unitId?: number;
+    type?: string;
+    startDate?: string;
+    endDate?: string;
+  }) => ["creditTransactions", "paged", params] as const,
 };
 
 export const useUnidades = () => useQuery({
@@ -265,10 +284,16 @@ export function useCreateReserva() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: NovaReserva) => api.createReserva(input),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       qc.invalidateQueries({ queryKey: ["reservas"] });
       qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
-      toast.success("Solicitação enviada. Aguardando aprovação.");
+      qc.invalidateQueries({ queryKey: ["creditPackages"] });
+      qc.invalidateQueries({ queryKey: ["creditTransactions"] });
+      if (variables.paid_with_credits) {
+        toast.success("Reserva aprovada na hora! Créditos descontados automaticamente.");
+      } else {
+        toast.success("Solicitação enviada. Aguardando aprovação.");
+      }
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -282,6 +307,8 @@ export function useUpdateReserva(successMessage = "Reserva atualizada.") {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["reservas"] });
       qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      qc.invalidateQueries({ queryKey: ["creditPackages"] });
+      qc.invalidateQueries({ queryKey: ["creditTransactions"] });
       toast.success(successMessage);
     },
     onError: (e: Error) => toast.error(e.message),
@@ -295,6 +322,8 @@ export function useDeleteReserva() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["reservas"] });
       qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      qc.invalidateQueries({ queryKey: ["creditPackages"] });
+      qc.invalidateQueries({ queryKey: ["creditTransactions"] });
       toast.success("Reserva excluída.");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -308,6 +337,8 @@ export function useDeleteReservasBatch() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["reservas"] });
       qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      qc.invalidateQueries({ queryKey: ["creditPackages"] });
+      qc.invalidateQueries({ queryKey: ["creditTransactions"] });
       toast.success("Reservas excluídas com sucesso.");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -321,6 +352,8 @@ export function useCancelReservasBatch() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["reservas"] });
       qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      qc.invalidateQueries({ queryKey: ["creditPackages"] });
+      qc.invalidateQueries({ queryKey: ["creditTransactions"] });
       toast.success("Reservas canceladas com sucesso.");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -505,6 +538,8 @@ export function useTransferReservaHours() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["reservas"] });
       qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      qc.invalidateQueries({ queryKey: ["creditPackages"] });
+      qc.invalidateQueries({ queryKey: ["creditTransactions"] });
       toast.success("Horário(s) transferido(s) com sucesso!");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -517,5 +552,111 @@ export function useChangelog(audience?: "ADMIN" | "LOCADOR", enabled = true) {
     queryFn: () => api.listChangelog(audience),
     enabled,
     staleTime: 1000 * 60 * 30,
+  });
+}
+
+/* ------------------------ Créditos (Pacotes 12h) -------------------- */
+export function useMyCreditPackages(enabled = true) {
+  return useQuery({
+    queryKey: keys.myCreditPackages,
+    queryFn: api.listMyCreditPackages,
+    enabled,
+    staleTime: 1000 * 30,
+  });
+}
+
+export function useCreateCreditPackageRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { unitId: number; receiptImage: string }) =>
+      api.createCreditPackageRequest(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["creditPackages"] });
+      queryClient.invalidateQueries({ queryKey: keys.creditPackageStats });
+      toast.success("Solicitação de pacote de 12 créditos enviada para aprovação!");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useCreditPackageStats(enabled = true) {
+  return useQuery({
+    queryKey: keys.creditPackageStats,
+    queryFn: api.getCreditPackageStats,
+    enabled,
+    staleTime: 1000 * 30,
+  });
+}
+
+export function useAllCreditPackages(
+  params?: { status?: string; unitId?: number; userId?: number },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: keys.allCreditPackages(params),
+    queryFn: () => api.listAllCreditPackages(params),
+    enabled,
+    staleTime: 1000 * 30,
+  });
+}
+
+export function useApproveCreditPackage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.approveCreditPackage(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["creditPackages"] });
+      queryClient.invalidateQueries({ queryKey: keys.creditPackageStats });
+      queryClient.invalidateQueries({ queryKey: ["creditTransactions"] });
+      toast.success("Pacote aprovado! 12 créditos liberados por 30 dias.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useRejectCreditPackage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, rejectionReason }: { id: number; rejectionReason?: string }) =>
+      api.rejectCreditPackage(id, rejectionReason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["creditPackages"] });
+      queryClient.invalidateQueries({ queryKey: keys.creditPackageStats });
+      toast.success("Solicitação de pacote rejeitada.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useMyCreditTransactions(
+  params?: { unitId?: number; type?: string; startDate?: string; endDate?: string },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: keys.myCreditTransactions(params),
+    queryFn: () => api.listMyCreditTransactions(params),
+    enabled,
+    staleTime: 1000 * 30,
+  });
+}
+
+export function useAllCreditTransactionsPaged(
+  params: {
+    page: number;
+    size: number;
+    userId?: number;
+    unitId?: number;
+    type?: string;
+    startDate?: string;
+    endDate?: string;
+  },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: keys.allCreditTransactionsPaged(params),
+    queryFn: () => api.listAllCreditTransactionsPaged(params),
+    enabled,
+    staleTime: 1000 * 30,
+    placeholderData: (previousData) => previousData,
   });
 }

@@ -1,5 +1,5 @@
 import {BACKEND_URL} from '@/config/api';
-import type {BusinessHours, Complaint, ComplaintPage, ComplaintQuota, ComplaintStats, CreditPackage, CreditPackageStats, CreditTransaction, CreditTransactionPage, Holiday, NovaReserva, Profession, Reserva, ReservaStatus, Sala, Unidade, User} from '@/types';
+import type {BusinessHours, ChangelogRelease, Complaint, ComplaintPage, ComplaintQuota, ComplaintStats, CreditPackage, CreditPackageStats, CreditTransaction, CreditTransactionPage, ExpiringReservationAlert, Holiday, NovaReserva, Profession, Reserva, ReservaStatus, Sala, TransferReservationHoursInput, Unidade, User} from '@/types';
 
 import {createAuditLog} from './auditService';
 import {overlaps, readDB, uid, writeDB} from './db';

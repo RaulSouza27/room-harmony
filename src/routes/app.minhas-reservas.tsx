@@ -421,7 +421,9 @@ function MinhasReservasPage() {
                             Motivo da negação: {r.motivo_negacao}
                           </p>
                         ) : null}
-                        {r.comprovante && r.comprovante !== "empty" ? (
+                        {r.comprovante &&
+                        r.comprovante !== "empty" &&
+                        r.comprovante !== "credito_pacote" ? (
                           <button
                             type="button"
                             onClick={() => setAlvoVisualizacaoComprovante(r.id)}
@@ -579,7 +581,7 @@ function MinhasReservasPage() {
         open={confirmBatchCancel}
         onOpenChange={setConfirmBatchCancel}
         title={`Cancelar ${selectedCancelableIds.length} reserva(s) selecionada(s)?`}
-        description="Reservas pendentes serão canceladas imediatamente e reservas já aprovadas (> 24h) serão enviadas para solicitação de cancelamento junto à administração."
+        description="Reservas pendentes ou feitas com créditos (> 24h) serão canceladas imediatamente (com estorno automático dos créditos). Reservas avulsas já aprovadas (> 24h) serão enviadas para solicitação de cancelamento junto à administração."
         confirmLabel="Confirmar cancelamento em massa"
         destructive
         onConfirm={handleBatchCancel}

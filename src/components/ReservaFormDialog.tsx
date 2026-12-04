@@ -24,8 +24,7 @@ import { useCreateReserva, useUpdateReserva, useHolidays, useSala, useMyCreditPa
 import { findConflitos, getReservaReceipt } from "@/services/api";
 import { HORARIOS, toMinutes } from "@/services/db";
 import type { Reserva, Sala, Unidade, User, Recorrencia, ReservaStatus } from "@/types";
-import { CalendarOff, Check, ChevronDown, Loader2, Search, Sparkles, X } from "lucide-react";
-import { isReservaEspecial } from "@/lib/format";
+import { CalendarOff, Check, ChevronDown, Coins, Loader2, Search, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatarData, isReservaEspecial } from "@/lib/format";
 import { toast } from "sonner";

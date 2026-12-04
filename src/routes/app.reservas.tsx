@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowRightLeft, Eye, FileText, Images, Sparkles } from "lucide-react";
-import { Coins, Eye, FileText, Images, Sparkles } from "lucide-react";
+import { ArrowRightLeft, Coins, Eye, FileText, Images, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import {
   AprovacaoActions,
@@ -159,7 +158,8 @@ function ReservasPage() {
         (r) =>
           r.comprovante &&
           r.comprovante !== "empty" &&
-          r.comprovante !== "reserva_especial_admin",
+          r.comprovante !== "reserva_especial_admin" &&
+          r.comprovante !== "credito_pacote",
       ),
     [lista],
   );
@@ -460,7 +460,9 @@ function ReservasPage() {
                                   Detalhes
                                 </button>
 
-                                {r.comprovante && r.comprovante !== "empty" ? (
+                                {r.comprovante &&
+                                r.comprovante !== "empty" &&
+                                r.comprovante !== "credito_pacote" ? (
                                   <button
                                     type="button"
                                     onClick={() => setAlvoVisualizacaoComprovante(r.id)}

@@ -14,8 +14,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { useExpiringAlerts, useReservas, useSalas, useUnidades, useUsuarios } from "@/hooks/useApi";
-import { useCreditPackageStats, useMyCreditPackages, useReservas, useSalas, useUnidades, useUsuarios } from "@/hooks/useApi";
+import {
+  useCreditPackageStats,
+  useExpiringAlerts,
+  useMyCreditPackages,
+  useReservas,
+  useSalas,
+  useUnidades,
+  useUsuarios,
+} from "@/hooks/useApi";
 import { HORARIOS, toMinutes } from "@/services/db";
 import { formatarData } from "@/lib/format";
 import type { ExpiringReservationAlert } from "@/types";
@@ -175,14 +182,17 @@ function DashboardPage() {
         <ErrorState message={error.message} />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <ExpiringReservationsAlert
             alerts={expiringAlertsQ.data ?? []}
             isAdmin={isAdmin}
             onRenew={(alert) => setAlertaParaRenovar(alert)}
           />
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div
+            className={`grid gap-4 sm:grid-cols-2 ${
+              isAdmin ? "xl:grid-cols-5" : "xl:grid-cols-4"
+            }`}
+          >
             {isAdmin ? (
               <>
                 <Metric

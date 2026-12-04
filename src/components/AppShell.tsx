@@ -26,8 +26,12 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ChangelogDialog } from "@/components/ChangelogDialog";
 import { useAuth } from "@/contexts/AuthContext";
-import { useReservasPendentesCount, useCompleteTour, useCreditPackageStats } from "@/hooks/useApi";
-import { useExpiringAlerts, useReservasPendentesCount, useCompleteTour } from "@/hooks/useApi";
+import {
+  useExpiringAlerts,
+  useReservasPendentesCount,
+  useCompleteTour,
+  useCreditPackageStats,
+} from "@/hooks/useApi";
 import { DEFAULT_PASSWORD } from "@/config/api";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -277,6 +281,15 @@ function TourOverlay() {
             ]
           },
           {
+            to: "/app/gestao-creditos",
+            title: "Gestão de Pacotes de Crédito",
+            description: "Central de aprovação de pacotes de 12 horas e auditoria do extrato de créditos dos locatários.",
+            actions: [
+              "Analise comprovantes de pagamento e aprove ou rejeite solicitações de pacotes de 12h (validade de 30 dias).",
+              "Acompanhe o saldo restante, validade e extrato completo de débitos, estornos e expirações por profissional e unidade."
+            ]
+          },
+          {
             to: "/app/reservas",
             title: "Todas as Reservas da Clínica",
             description: "Listagem completa e gestão avançada de todos os agendamentos registrados.",
@@ -409,6 +422,15 @@ function TourOverlay() {
             actions: [
               "Envie sua mensagem de forma Identificada ou 100% Anônima para a administração da clínica.",
               "Nos envios identificados, acompanhe o andamento e leia a Resposta / Parecer da Administração diretamente nesta tela."
+            ]
+          },
+          {
+            to: "/app/creditos",
+            title: "Meus Créditos (Pacotes de 12h)",
+            description: "Compre pacotes pré-pagos de 12 horas por unidade para reservar salas com aprovação imediata.",
+            actions: [
+              "Solicite novos pacotes de 12 horas anexando o comprovante de pagamento (validade de 30 dias após aprovação).",
+              "Consulte seu saldo disponível por unidade e o extrato detalhado de usos e estornos automáticos."
             ]
           },
           {
