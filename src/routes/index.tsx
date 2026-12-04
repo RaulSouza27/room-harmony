@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
+import { getAppVersion } from "@/services/api";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -34,6 +35,13 @@ function LoginPage() {
   const [showSenha, setShowSenha] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [appVersion, setAppVersion] = useState<string>("");
+
+  useEffect(() => {
+    getAppVersion().then((v) => {
+      if (v) setAppVersion(v);
+    });
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -81,9 +89,14 @@ function LoginPage() {
             acompanhe as aprovações da coordenação em um só lugar.
           </p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Usuários são criados pelo administrador da clínica.
-        </p>
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span>Usuários são criados pelo administrador da clínica.</span>
+          {appVersion ? (
+            <span className="rounded-md border border-border bg-background/60 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground">
+              Versão: {appVersion.startsWith("v") ? appVersion : `v${appVersion}`}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <div className="flex items-center justify-center p-6">
@@ -146,6 +159,12 @@ function LoginPage() {
               Entrar
             </Button>
           </form>
+
+          {appVersion ? (
+            <p className="mt-6 text-center font-mono text-xs text-muted-foreground">
+              Versão: {appVersion.startsWith("v") ? appVersion : `v${appVersion}`}
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles, CheckCircle2, Wrench, ShieldCheck, UserRound } from "lucide-react";
+import { Sparkles, CheckCircle2, ShieldCheck, UserRound } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -41,31 +41,6 @@ export function ChangelogDialog({ open, onOpenChange }: Props) {
     }
   }, [open, user?.id, isAdmin, releases]);
 
-  const getCategoryBadge = (category: string, label: string) => {
-    if (category === "feature") {
-      return (
-        <Badge className="bg-primary/15 text-primary border border-primary/30 hover:bg-primary/20 text-[10px] gap-1">
-          <Sparkles className="size-3" />
-          {label}
-        </Badge>
-      );
-    }
-    if (category === "fix") {
-      return (
-        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 text-[10px] gap-1">
-          <Wrench className="size-3" />
-          {label}
-        </Badge>
-      );
-    }
-    return (
-      <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 text-[10px] gap-1">
-        <CheckCircle2 className="size-3" />
-        {label}
-      </Badge>
-    );
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-2xl">
@@ -87,20 +62,20 @@ export function ChangelogDialog({ open, onOpenChange }: Props) {
               {effectiveAudience === "ADMIN" ? (
                 <>
                   <ShieldCheck className="size-3.5" />
-                  Perfil Administrador
+                  Admins
                 </>
               ) : (
                 <>
                   <UserRound className="size-3.5" />
-                  Perfil Locatário
+                  Locatários
                 </>
               )}
             </Badge>
           </div>
           <DialogDescription>
             {isAdmin
-              ? "Histórico de recursos, melhorias e correções técnicas voltadas à administração da Clínica Escuta."
-              : "Confira as novas funcionalidades e melhorias liberadas para facilitar suas reservas na Clínica Escuta."}
+              ? "Notas da versão carregadas diretamente do arquivo CHANGELOG.md para o perfil Administrador."
+              : "Confira as novas funcionalidades e melhorias liberadas na plataforma da Clínica Escuta."}
           </DialogDescription>
         </DialogHeader>
 
@@ -113,11 +88,11 @@ export function ChangelogDialog({ open, onOpenChange }: Props) {
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="ADMIN" className="gap-1.5 text-xs">
                   <ShieldCheck className="size-3.5" />
-                  Changelog de Administradores
+                  Admins
                 </TabsTrigger>
                 <TabsTrigger value="LOCADOR" className="gap-1.5 text-xs">
                   <UserRound className="size-3.5" />
-                  Visão dos Locatários
+                  Locatários
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -126,12 +101,12 @@ export function ChangelogDialog({ open, onOpenChange }: Props) {
 
         <div className="space-y-5 py-2">
           {changelogQ.isLoading ? (
-            <LoadingState label="Carregando histórico de novidades..." />
+            <LoadingState label="Carregando informações do CHANGELOG.md..." />
           ) : changelogQ.error ? (
             <ErrorState message={(changelogQ.error as Error).message} />
           ) : releases.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Nenhuma nota de atualização disponível no momento.
+              Nenhuma nota de atualização disponível no CHANGELOG.md.
             </p>
           ) : (
             releases.map((rel, idx) => (
@@ -150,30 +125,24 @@ export function ChangelogDialog({ open, onOpenChange }: Props) {
                       variant={idx === 0 ? "default" : "secondary"}
                       className="font-mono text-xs"
                     >
-                      v{rel.version}
+                      Versão: v{rel.version.replace(/^v/i, "")}
                     </Badge>
-                    <h3 className="text-sm font-bold text-foreground">{rel.title}</h3>
                   </div>
-                  <span className="text-xs text-muted-foreground font-medium">
-                    {rel.releaseDate}
-                  </span>
+                  {rel.releaseDate ? (
+                    <span className="text-xs text-muted-foreground font-medium">
+                      {rel.releaseDate}
+                    </span>
+                  ) : null}
                 </div>
 
-                <ul className="space-y-3">
+                <ul className="space-y-2.5">
                   {rel.items.map((item, i) => (
                     <li
                       key={i}
-                      className="rounded-lg border border-border/60 bg-background/80 p-3 space-y-1.5"
+                      className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-background/80 p-3 text-xs text-foreground leading-relaxed"
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        {getCategoryBadge(item.category, item.categoryLabel)}
-                        <span className="text-xs font-semibold text-foreground">
-                          {item.title}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {item.description}
-                      </p>
+                      <CheckCircle2 className="size-4 shrink-0 text-primary mt-0.5" />
+                      <span>{item.description || item.title}</span>
                     </li>
                   ))}
                 </ul>

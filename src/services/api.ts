@@ -1181,6 +1181,17 @@ export async function transferReservaHours(
 }
 
 /* ------------------------------ Changelog ------------------------------ */
+export async function getAppVersion(): Promise<string> {
+  try {
+    const response = await fetch(`${BACKEND_URL}/version`);
+    if (!response.ok) return '';
+    const data = await response.json();
+    return data.version || '';
+  } catch {
+    return '';
+  }
+}
+
 export async function listChangelog(
     audience?: 'ADMIN'|'LOCADOR',
     ): Promise<ChangelogRelease[]> {
