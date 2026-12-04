@@ -1,50 +1,28 @@
-import {DEFAULT_PASSWORD} from '@/config/api';
-import * as api from '@/services/api';
-import type {NovaReserva, Reserva, Sala, Unidade, User} from '@/types';
-import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
-import {toast} from 'sonner';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import * as api from "@/services/api";
+import type { NovaReserva, Reserva, Sala, TransferReservationHoursInput, Unidade, User } from "@/types";
+import { DEFAULT_PASSWORD } from "@/config/api";
 
 export const keys = {
-  unidades: ['unidades'] as const,
-  salas: ['salas'] as const,
-  salaDetail: (id: string) => ['salaDetail', id] as const,
-  usuarios: ['usuarios'] as const,
-  reservas: (filters?: api.ReservaFilters) => ['reservas', filters ?? {}] as
-      const,
-  profissoes: ['profissoes'] as const,
-  reservaReceipt: (id: string) => ['reservaReceipt', id] as const,
-  holidays: (unitId?: string|number) => ['holidays', unitId ?? 'all'] as const,
-  complaints: ['complaints'] as const,
-  complaintsPaged:
-      (params:
-           {page: number; size: number; search?: string;
-            solved?: boolean}) => ['complaints', 'paged', params] as const,
-  complaintStats: ['complaintStats'] as const,
-  myComplaints: ['myComplaints'] as const,
-  myComplaintsPaged:
-      (params: {page: number;
-                size: number}) => ['myComplaints', 'paged', params] as const,
-  complaintQuota: ['complaintQuota'] as const,
-  myCreditPackages: ['creditPackages', 'my'] as const,
-  allCreditPackages:
-      (params?: {status?: string; unitId?: number;
-                 userId?: number}) => ['creditPackages', 'all', params ?? {}] as
-      const,
-  creditPackageStats: ['creditPackageStats'] as const,
-  myCreditTransactions: (params?: {
-    unitId?: number;
-    type?: string;
-    startDate?: string;
-    endDate?: string;
-  }) => ['creditTransactions', 'my', params ?? {}] as const,
-  allCreditTransactionsPaged: (params: {
-    page: number; size: number;
-    userId?: number;
-    unitId?: number;
-    type?: string;
-    startDate?: string;
-    endDate?: string;
-  }) => ['creditTransactions', 'paged', params] as const,
+  unidades: ["unidades"] as const,
+  salas: ["salas"] as const,
+  salaDetail: (id: string) => ["salaDetail", id] as const,
+  usuarios: ["usuarios"] as const,
+  reservas: (filters?: api.ReservaFilters) => ["reservas", filters ?? {}] as const,
+  profissoes: ["profissoes"] as const,
+  reservaReceipt: (id: string) => ["reservaReceipt", id] as const,
+  holidays: (unitId?: string | number) => ["holidays", unitId ?? "all"] as const,
+  complaints: ["complaints"] as const,
+  complaintsPaged: (params: { page: number; size: number; search?: string; solved?: boolean }) =>
+    ["complaints", "paged", params] as const,
+  complaintStats: ["complaintStats"] as const,
+  myComplaints: ["myComplaints"] as const,
+  myComplaintsPaged: (params: { page: number; size: number }) =>
+    ["myComplaints", "paged", params] as const,
+  complaintQuota: ["complaintQuota"] as const,
+  expiringAlerts: (userId?: string) => ["expiringAlerts", userId ?? "all"] as const,
+  changelog: (audience?: "ADMIN" | "LOCADOR") => ["changelog", audience ?? "default"] as const,
 };
 
 export const useUnidades = () => useQuery({
@@ -72,18 +50,29 @@ export const useUsuarios = () => useQuery({
   staleTime: 1000 * 60 * 15,
 });
 
-export const useReservas = (filters?: api.ReservaFilters) => useQuery({
-  queryKey: keys.reservas(filters),
-  queryFn: () => api.listReservas(filters),
-  staleTime: 1000 * 60,
-  placeholderData: (previousData) => previousData,
-});
+export const useReservas = (filters?: api.ReservaFilters, enabled = true) =>
+  useQuery({
+    queryKey: keys.reservas(filters),
+    queryFn: () => api.listReservas(filters),
+    enabled,
+    staleTime: 1000 * 60,
+    placeholderData: (previousData) => previousData,
+  });
 
-export const useProfessions = () => useQuery({
-  queryKey: keys.profissoes,
-  queryFn: api.listProfessions,
-  staleTime: 1000 * 60 * 15,
-});
+export const useExpiringAlerts = (userId?: string, enabled = true) =>
+  useQuery({
+    queryKey: keys.expiringAlerts(userId),
+    queryFn: () => api.listExpiringAlerts(userId),
+    enabled,
+    staleTime: 1000 * 60,
+  });
+
+export const useProfessions = () =>
+  useQuery({
+    queryKey: keys.profissoes,
+    queryFn: api.listProfessions,
+    staleTime: 1000 * 60 * 15,
+  });
 
 export const useReservaReceipt = (id: string|null) => useQuery({
   queryKey: id ? keys.reservaReceipt(id) : ['reservaReceipt', null],
@@ -99,16 +88,14 @@ export const useUsuarioDetail = (id: string|null) => useQuery({
   staleTime: 1000 * 60 * 10,
 });
 
-export const useReservasPendentesCount = () => {
-  const {data} = useReservas();
-  if (!data) return 0;
-  return data
-      .filter(
-          (r) => r.status === 'pendente' ||
-              r.status === 'solicitacao_cancelamento' ||
-              r.status === 'reagendar',
-          )
-      .length;
+export const useReservasPendentesCount = (enabled = true) => {
+  const { data } = useQuery({
+    queryKey: ["reservas", "pendingCount"] as const,
+    queryFn: api.getPendingReservationsCount,
+    enabled,
+    staleTime: 1000 * 60,
+  });
+  return data ?? 0;
 };
 
 function useInvalidate(key: readonly unknown[]) {
@@ -275,33 +262,26 @@ export function useChangePassword() {
 }
 
 export function useCreateReserva() {
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: NovaReserva) => api.createReserva(input),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({queryKey: ['reservas']});
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: ['creditTransactions']});
-      if (variables.paid_with_credits) {
-        toast.success(
-            'Reserva aprovada na hora! Créditos descontados automaticamente.');
-      } else {
-        toast.success('Solicitação enviada. Aguardando aprovação.');
-      }
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["reservas"] });
+      qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      toast.success("Solicitação enviada. Aguardando aprovação.");
     },
     onError: (e: Error) => toast.error(e.message),
   });
 }
 
-export function useUpdateReserva(successMessage = 'Reserva atualizada.') {
-  const queryClient = useQueryClient();
+export function useUpdateReserva(successMessage = "Reserva atualizada.") {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: ({id, patch}: {id: string; patch: Partial<Reserva>}) =>
         api.updateReserva(id, patch),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['reservas']});
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: ['creditTransactions']});
+      qc.invalidateQueries({ queryKey: ["reservas"] });
+      qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
       toast.success(successMessage);
     },
     onError: (e: Error) => toast.error(e.message),
@@ -309,42 +289,39 @@ export function useUpdateReserva(successMessage = 'Reserva atualizada.') {
 }
 
 export function useDeleteReserva() {
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.deleteReserva(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['reservas']});
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: ['creditTransactions']});
-      toast.success('Reserva excluída.');
+      qc.invalidateQueries({ queryKey: ["reservas"] });
+      qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      toast.success("Reserva excluída.");
     },
     onError: (e: Error) => toast.error(e.message),
   });
 }
 
 export function useDeleteReservasBatch() {
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (ids: string[]) => api.deleteReservasBatch(ids),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['reservas']});
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: ['creditTransactions']});
-      toast.success('Reservas excluídas com sucesso.');
+      qc.invalidateQueries({ queryKey: ["reservas"] });
+      qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      toast.success("Reservas excluídas com sucesso.");
     },
     onError: (e: Error) => toast.error(e.message),
   });
 }
 
 export function useCancelReservasBatch() {
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (ids: string[]) => api.cancelReservasBatch(ids),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['reservas']});
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: ['creditTransactions']});
-      toast.success('Reservas canceladas com sucesso.');
+      qc.invalidateQueries({ queryKey: ["reservas"] });
+      qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      toast.success("Reservas canceladas com sucesso.");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -441,9 +418,9 @@ export function useCreateComplaint() {
     mutationFn: (input: {complaints: string; anonymous: boolean}) =>
         api.createComplaint(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: keys.complaintQuota});
-      queryClient.invalidateQueries({queryKey: keys.myComplaints});
-      toast.success('Manifestação enviada à Ouvidoria com sucesso!');
+      queryClient.invalidateQueries({ queryKey: keys.complaintQuota });
+      queryClient.invalidateQueries({ queryKey: keys.myComplaints });
+      toast.success("Manifestação enviada ao Fale Conosco com sucesso!");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -521,107 +498,24 @@ export function useUpdateComplaintSolved() {
   });
 }
 
-/* ------------------------ Créditos (Pacotes 12h) -------------------- */
-export function useMyCreditPackages(enabled = true) {
-  return useQuery({
-    queryKey: keys.myCreditPackages,
-    queryFn: api.listMyCreditPackages,
-    enabled,
-    staleTime: 1000 * 30,
-  });
-}
-
-export function useCreateCreditPackageRequest() {
-  const queryClient = useQueryClient();
+export function useTransferReservaHours() {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: {unitId: number; receiptImage: string}) =>
-        api.createCreditPackageRequest(input),
+    mutationFn: (input: TransferReservationHoursInput) => api.transferReservaHours(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: keys.creditPackageStats});
-      toast.success(
-          'Solicitação de pacote de 12 créditos enviada para aprovação!');
+      qc.invalidateQueries({ queryKey: ["reservas"] });
+      qc.invalidateQueries({ queryKey: ["expiringAlerts"] });
+      toast.success("Horário(s) transferido(s) com sucesso!");
     },
     onError: (e: Error) => toast.error(e.message),
   });
 }
 
-export function useCreditPackageStats(enabled = true) {
+export function useChangelog(audience?: "ADMIN" | "LOCADOR", enabled = true) {
   return useQuery({
-    queryKey: keys.creditPackageStats,
-    queryFn: api.getCreditPackageStats,
+    queryKey: keys.changelog(audience),
+    queryFn: () => api.listChangelog(audience),
     enabled,
-    staleTime: 1000 * 30,
-  });
-}
-
-export function useAllCreditPackages(
-    params?: {status?: string; unitId?: number; userId?: number},
-    enabled = true) {
-  return useQuery({
-    queryKey: keys.allCreditPackages(params),
-    queryFn: () => api.listAllCreditPackages(params),
-    enabled,
-    staleTime: 1000 * 30,
-  });
-}
-
-export function useApproveCreditPackage() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => api.approveCreditPackage(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: keys.creditPackageStats});
-      queryClient.invalidateQueries({queryKey: ['creditTransactions']});
-      toast.success('Pacote aprovado! 12 créditos liberados por 30 dias.');
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-}
-
-export function useRejectCreditPackage() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn:
-        ({id, rejectionReason}: {id: number; rejectionReason?: string}) =>
-            api.rejectCreditPackage(id, rejectionReason),
-    onSuccess: () => {
-      queryClient.invalidateQueries({queryKey: ['creditPackages']});
-      queryClient.invalidateQueries({queryKey: keys.creditPackageStats});
-      toast.success('Solicitação de pacote rejeitada.');
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-}
-
-export function useMyCreditTransactions(
-    params?:
-        {unitId?: number; type?: string; startDate?: string; endDate?: string},
-    enabled = true) {
-  return useQuery({
-    queryKey: keys.myCreditTransactions(params),
-    queryFn: () => api.listMyCreditTransactions(params),
-    enabled,
-    staleTime: 1000 * 30,
-  });
-}
-
-export function useAllCreditTransactionsPaged(
-    params: {
-      page: number; size: number;
-      userId?: number;
-      unitId?: number;
-      type?: string;
-      startDate?: string;
-      endDate?: string;
-    },
-    enabled = true) {
-  return useQuery({
-    queryKey: keys.allCreditTransactionsPaged(params),
-    queryFn: () => api.listAllCreditTransactionsPaged(params),
-    enabled,
-    staleTime: 1000 * 30,
-    placeholderData: (previousData) => previousData,
+    staleTime: 1000 * 60 * 30,
   });
 }

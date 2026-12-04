@@ -457,8 +457,8 @@ export async function softDeleteUsuario(
     targetType: 'USUARIO',
     targetId: String(id),
     targetName: usuario?.nome || `Profissional #${id}`,
-    details:
-        `Status do profissional ${usuario?.nome || `#${id}`} alterado para ${novoStatus.toUpperCase()}.`,
+    details: `Status do profissional ${
+        usuario?.nome || `#${id}`} alterado para ${novoStatus.toUpperCase()}.`,
   });
 }
 
@@ -580,6 +580,35 @@ export async function getReservaReceipt(id: string): Promise<string> {
   }
   const data = await response.json();
   return data.depositImage || '';
+}
+
+export async function listExpiringAlerts(
+    userId?: string,
+    ): Promise<ExpiringReservationAlert[]> {
+  const params = new URLSearchParams();
+  if (userId) params.append('userId', userId);
+  const queryString = params.toString();
+  const url = `${BACKEND_URL}/reservations/expiring-alerts${
+      queryString ? `?${queryString}` : ''}`;
+
+  const response = await fetch(url, {
+    headers: getHeaders(),
+  });
+  if (!response.ok) {
+    throw new Error('Falha ao carregar alertas de expiração de reservas.');
+  }
+  return response.json();
+}
+
+export async function getPendingReservationsCount(): Promise<number> {
+  const response = await fetch(`${BACKEND_URL}/reservations/pending-count`, {
+    headers: getHeaders(),
+  });
+  if (!response.ok) {
+    return 0;
+  }
+  const data = await response.json();
+  return Number(data.count ?? 0);
 }
 
 /** Conflitos que ocupam o horário (aprovadas e pendentes). */
@@ -939,13 +968,13 @@ export async function deleteHoliday(id: number): Promise<void> {
   }
 }
 
-/* ------------------------------- Ouvidoria ------------------------------ */
+/* ----------------------------- Fale Conosco ---------------------------- */
 export async function getComplaintQuota(): Promise<ComplaintQuota> {
   const response = await fetch(`${BACKEND_URL}/complaints/quota`, {
     headers: getHeaders(),
   });
   if (!response.ok) {
-    throw new Error('Falha ao consultar limite diário da Ouvidoria.');
+    throw new Error('Falha ao consultar limite diário do Fale Conosco.');
   }
   const data = await response.json();
   return {
@@ -956,9 +985,8 @@ export async function getComplaintQuota(): Promise<ComplaintQuota> {
 }
 
 export async function createComplaint(input: {
-  complaints: string;
-  anonymous: boolean;
-}): Promise<ComplaintQuota & {success: boolean}> {
+  complaints: string; anonymous: boolean;
+}): Promise<ComplaintQuota&{success: boolean}> {
   const response = await fetch(`${BACKEND_URL}/complaints`, {
     method: 'POST',
     headers: getHeaders(),
@@ -970,7 +998,8 @@ export async function createComplaint(input: {
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(errorText || 'Falha ao enviar manifestação para a Ouvidoria.');
+    throw new Error(
+        errorText || 'Falha ao enviar manifestação para o Fale Conosco.');
   }
 
   const data = await response.json();
@@ -986,7 +1015,8 @@ function mapComplaintItem(item: any): Complaint {
   return {
     id: item.id,
     userId: item.userId ?? null,
-    userName: item.userName || (item.userId ? `Profissional #${item.userId}` : 'Anônimo'),
+    userName: item.userName ||
+        (item.userId ? `Profissional #${item.userId}` : 'Anônimo'),
     userEmail: item.userEmail ?? null,
     userPhone: item.userPhone ?? null,
     anonymous: item.anonymous ?? item.userId == null,
@@ -1011,17 +1041,16 @@ export async function listMyComplaints(): Promise<Complaint[]> {
   return data.map(mapComplaintItem);
 }
 
-export async function listMyComplaintsPaged(params: {
-  page: number;
-  size: number;
-}): Promise<ComplaintPage> {
+export async function listMyComplaintsPaged(
+    params: {page: number; size: number;}): Promise<ComplaintPage> {
   const query = new URLSearchParams({
     page: String(params.page),
     size: String(params.size),
   });
-  const response = await fetch(`${BACKEND_URL}/complaints/my/paged?${query.toString()}`, {
-    headers: getHeaders(),
-  });
+  const response =
+      await fetch(`${BACKEND_URL}/complaints/my/paged?${query.toString()}`, {
+        headers: getHeaders(),
+      });
   if (!response.ok) {
     const errorText = await response.text();
     throw new Error(errorText || 'Falha ao carregar suas manifestações.');
@@ -1042,7 +1071,7 @@ export async function getComplaintStats(): Promise<ComplaintStats> {
   });
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(errorText || 'Falha ao carregar indicadores da Ouvidoria.');
+    throw new Error(errorText || 'Falha ao carregar indicadores do Fale Conosco.');
   }
   const data = await response.json();
   return {
@@ -1052,12 +1081,9 @@ export async function getComplaintStats(): Promise<ComplaintStats> {
   };
 }
 
-export async function listComplaintsPaged(params: {
-  page: number;
-  size: number;
-  search?: string;
-  solved?: boolean;
-}): Promise<ComplaintPage> {
+export async function listComplaintsPaged(
+    params: {page: number; size: number; search?: string; solved?: boolean;}):
+    Promise<ComplaintPage> {
   const query = new URLSearchParams({
     page: String(params.page),
     size: String(params.size),
@@ -1068,12 +1094,13 @@ export async function listComplaintsPaged(params: {
   if (params.solved !== undefined) {
     query.append('solved', String(params.solved));
   }
-  const response = await fetch(`${BACKEND_URL}/complaints/paged?${query.toString()}`, {
-    headers: getHeaders(),
-  });
+  const response =
+      await fetch(`${BACKEND_URL}/complaints/paged?${query.toString()}`, {
+        headers: getHeaders(),
+      });
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(errorText || 'Falha ao carregar registros da Ouvidoria.');
+    throw new Error(errorText || 'Falha ao carregar registros do Fale Conosco.');
   }
   const data = await response.json();
   return {
@@ -1091,17 +1118,17 @@ export async function listComplaints(): Promise<Complaint[]> {
   });
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(errorText || 'Falha ao carregar registros da Ouvidoria.');
+    throw new Error(errorText || 'Falha ao carregar registros do Fale Conosco.');
   }
   const data = await response.json();
   return data.map(mapComplaintItem);
 }
 
 export async function updateComplaintSolved(
-  id: number,
-  solved: boolean,
-  resolutionNotes?: string,
-): Promise<Complaint> {
+    id: number,
+    solved: boolean,
+    resolutionNotes?: string,
+    ): Promise<Complaint> {
   const response = await fetch(`${BACKEND_URL}/complaints/${id}/solved`, {
     method: 'PUT',
     headers: getHeaders(),
@@ -1327,4 +1354,76 @@ export async function listAllCreditTransactionsPaged(params: {
     number: Number(data.number ?? params.page),
     size: Number(data.size ?? params.size),
   };
+}
+
+/* ------------------ Transferência de Horário de Turno ------------------ */
+export async function transferReservaHours(
+    input: TransferReservationHoursInput,
+    ): Promise<Reserva> {
+  const response = await fetch(
+      `${BACKEND_URL}/reservations/${input.reservaId}/transfer-hours`,
+      {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          targetUserId: Number(input.targetUserId),
+          slots: input.slots,
+          observacoes: input.observacoes || '',
+        }),
+      },
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(
+        errorText || 'Falha ao transferir horário(s) para o profissional.');
+  }
+
+  const data = await response.json();
+  return {
+    id: String(data.id),
+    sala_id: String(data.roomsId),
+    unidade_id: data.unitId ? String(data.unitId) : '',
+    profissional_id: String(data.userId),
+    data: data.data,
+    hora_inicio: data.horaInicio.slice(0, 5),
+    hora_fim: data.horaFim.slice(0, 5),
+    status: data.statusString || 'aprovada',
+    criado_em: new Date().toISOString(),
+    observacoes: data.description || '',
+    motivo_negacao: data.motivoNegacao || '',
+    aprovado_por: data.aprovadoPor || '',
+    recorrencia: data.recorrencia || 'unica',
+    comprovante: data.depositImage || '',
+  };
+}
+
+/* ------------------------------ Changelog ------------------------------ */
+export async function getAppVersion(): Promise<string> {
+  try {
+    const response = await fetch(`${BACKEND_URL}/version`);
+    if (!response.ok) return '';
+    const data = await response.json();
+    return data.version || '';
+  } catch {
+    return '';
+  }
+}
+
+export async function listChangelog(
+    audience?: 'ADMIN'|'LOCADOR',
+    ): Promise<ChangelogRelease[]> {
+  const params = new URLSearchParams();
+  if (audience) params.append('audience', audience);
+  const qs = params.toString();
+  const response = await fetch(
+      `${BACKEND_URL}/changelog${qs ? `?${qs}` : ''}`,
+      {
+        headers: getHeaders(),
+      },
+  );
+  if (!response.ok) {
+    throw new Error('Falha ao carregar novidades da versão.');
+  }
+  return response.json();
 }

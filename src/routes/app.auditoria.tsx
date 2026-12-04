@@ -154,7 +154,9 @@ function AuditoriaPage() {
       case "EXCLUSAO_PROFISSAO":
         return <Badge className="bg-violet-600 text-white hover:bg-violet-700">Gestão de Profissão</Badge>;
       case "ALTERACAO_STATUS_OUVIDORIA":
-        return <Badge className="bg-amber-700 text-white hover:bg-amber-800">Status Ouvidoria</Badge>;
+        return <Badge className="bg-amber-700 text-white hover:bg-amber-800">Status Fale Conosco</Badge>;
+      case "TRANSFERENCIA_HORARIO_TURNO":
+        return <Badge className="bg-indigo-600 text-white hover:bg-indigo-700">Transferência de Turno</Badge>;
       default:
         return <Badge variant="outline">{action}</Badge>;
     }
@@ -281,7 +283,7 @@ function AuditoriaPage() {
                 <SelectItem value="UNIDADE">Unidades</SelectItem>
                 <SelectItem value="FERIADO">Feriados / Bloqueios</SelectItem>
                 <SelectItem value="PROFISSAO">Profissões</SelectItem>
-                <SelectItem value="OUVIDORIA">Ouvidoria</SelectItem>
+                <SelectItem value="OUVIDORIA">Fale Conosco</SelectItem>
               </SelectContent>
             </Select>
 
@@ -303,6 +305,7 @@ function AuditoriaPage() {
                 <SelectItem value="APROVACAO_PACOTE_CREDITO">Aprovação de Pacote (12h)</SelectItem>
                 <SelectItem value="REJEICAO_PACOTE_CREDITO">Rejeição de Pacote (12h)</SelectItem>
                 <SelectItem value="RESERVA_ESPECIAL_CRIADA">Reserva Especial (Admin)</SelectItem>
+                <SelectItem value="TRANSFERENCIA_HORARIO_TURNO">Transferência de Horário de Turno</SelectItem>
                 <SelectItem value="ALTERACAO_RESERVA">Alteração / Reagendamento</SelectItem>
                 <SelectItem value="SOLICITACAO_CANCELAMENTO_RESERVA">Solicitação de Cancelamento</SelectItem>
                 <SelectItem value="CANCELAMENTO_RESERVA">Cancelamento de Reserva</SelectItem>
@@ -327,7 +330,7 @@ function AuditoriaPage() {
                 <SelectItem value="CRIACAO_PROFISSAO">Criação de Profissão</SelectItem>
                 <SelectItem value="ALTERACAO_PROFISSAO">Alteração de Profissão</SelectItem>
                 <SelectItem value="EXCLUSAO_PROFISSAO">Exclusão de Profissão</SelectItem>
-                <SelectItem value="ALTERACAO_STATUS_OUVIDORIA">Status de Ouvidoria</SelectItem>
+                <SelectItem value="ALTERACAO_STATUS_OUVIDORIA">Status do Fale Conosco</SelectItem>
               </SelectContent>
             </Select>
           </div>
