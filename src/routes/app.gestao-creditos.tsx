@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Clock,
   Coins,
-  DoorOpen,
   Eye,
   History,
   Loader2,
@@ -121,25 +120,31 @@ function PackageStatusBadge({ status }: { status: CreditPackageStatus }) {
 
 function TransactionTypeBadge({ type }: { type: CreditTransactionType }) {
   switch (type) {
-    case "PURCHASE_APPROVED":
+    case "CREDITO_PACOTE":
       return (
         <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1">
           <ArrowUpRight className="size-3" /> Liberação de Pacote
         </Badge>
       );
-    case "RESERVATION_USAGE":
+    case "USO_RESERVA":
       return (
         <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 gap-1">
           <ArrowDownRight className="size-3" /> Uso em Reserva
         </Badge>
       );
-    case "CANCELLATION_REFUND":
+    case "ESTORNO_CANCELAMENTO":
       return (
         <Badge className="bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30 gap-1">
           <ArrowUpRight className="size-3" /> Estorno (Cancelamento)
         </Badge>
       );
-    case "PACKAGE_EXPIRED":
+    case "AJUSTE_EDICAO":
+      return (
+        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 gap-1">
+          <Coins className="size-3" /> Ajuste de Edição
+        </Badge>
+      );
+    case "EXPIRACAO":
       return (
         <Badge variant="secondary" className="gap-1 text-muted-foreground">
           <CalendarClock className="size-3" /> Expiração (30 dias)
@@ -186,11 +191,11 @@ function GestaoCreditosAdminPage() {
 
   const txParams = useMemo(
     () => ({
-      userId: txUserId !== "ALL" ? Number(txUserId) : undefined,
-      unitId: txUnitId !== "ALL" ? Number(txUnitId) : undefined,
-      type: txType !== "ALL" ? txType : undefined,
-      startDate: txStartDate || undefined,
-      endDate: txEndDate || undefined,
+      ...(txUserId !== "ALL" ? { userId: Number(txUserId) } : {}),
+      ...(txUnitId !== "ALL" ? { unitId: Number(txUnitId) } : {}),
+      ...(txType !== "ALL" ? { type: txType } : {}),
+      ...(txStartDate ? { startDate: txStartDate } : {}),
+      ...(txEndDate ? { endDate: txEndDate } : {}),
       page: txPage,
       size: txPageSize,
     }),
@@ -205,7 +210,7 @@ function GestaoCreditosAdminPage() {
 
   const stats = statsQ.data ?? { pending: 0, approved: 0, rejected: 0, expired: 0 };
   const unidades = unidadesQ.data ?? [];
-  const locatarios = (usuariosQ.data ?? []).filter((u) => u.tipo !== "admin");
+  const locatarios = (usuariosQ.data ?? []).filter((u) => u.papel !== "ADMINISTRADOR");
   const allPackages = packagesQ.data ?? [];
 
   const filteredPackages = allPackages.filter((pkg) => {
@@ -228,8 +233,12 @@ function GestaoCreditosAdminPage() {
     setReceiptData(null);
     setLoadingReceipt(true);
     try {
-      const res = await getCreditPackageReceipt(pkg.id);
-      setReceiptData(res.receiptImage);
+      const img = await getCreditPackageReceipt(pkg.id);
+      if (img && img !== "empty") {
+        setReceiptData(img);
+      } else {
+        setReceiptData(null);
+      }
     } catch (err: any) {
       toast.error(err.message || "Não foi possível carregar o comprovante.");
       setViewingReceiptPkg(null);
@@ -242,27 +251,24 @@ function GestaoCreditosAdminPage() {
     if (!pacoteParaAprovar) return;
     try {
       await approveMutation.mutateAsync(pacoteParaAprovar.id);
-      toast.success(
-        `Pacote #${pacoteParaAprovar.id} aprovado! 12 créditos liberados para ${pacoteParaAprovar.userName} na unidade ${pacoteParaAprovar.unitName}.`,
-      );
       setPacoteParaAprovar(null);
-    } catch (err: any) {
-      toast.error(err.message || "Erro ao aprovar pacote de créditos.");
+    } catch {
+      // Erro já notificado pelo hook useApproveCreditPackage
     }
   }
 
   async function handleConfirmReject() {
     if (!pacoteParaRejeitar) return;
+    const motivoLimpo = motivoRejeicao.trim();
     try {
       await rejectMutation.mutateAsync({
         id: pacoteParaRejeitar.id,
-        reason: motivoRejeicao.trim() || undefined,
+        ...(motivoLimpo ? { rejectionReason: motivoLimpo } : {}),
       });
-      toast.success(`Solicitação do pacote #${pacoteParaRejeitar.id} rejeitada.`);
       setPacoteParaRejeitar(null);
       setMotivoRejeicao("");
-    } catch (err: any) {
-      toast.error(err.message || "Erro ao rejeitar pacote de créditos.");
+    } catch {
+      // Erro já notificado pelo hook useRejectCreditPackage
     }
   }
 
@@ -452,8 +458,8 @@ function GestaoCreditosAdminPage() {
                                 </span>
                                 <span>Pacote: {pkg.totalCredits} créditos (12h)</span>
                                 <span>Solicitado em: {formatDateTime(pkg.createdAt)}</span>
-                                {pkg.approvedAt && (
-                                  <span>Aprovado em: {formatDateTime(pkg.approvedAt)}</span>
+                                {pkg.status === "APPROVED" && pkg.reviewedAt && (
+                                  <span>Aprovado em: {formatDateTime(pkg.reviewedAt)}</span>
                                 )}
                                 {pkg.expiresAt && (
                                   <span className="font-medium text-foreground">
@@ -495,7 +501,7 @@ function GestaoCreditosAdminPage() {
                               )}
 
                               <div className="flex flex-wrap items-center gap-2">
-                                {pkg.hasReceipt && (
+                                {pkg.receiptImage && pkg.receiptImage !== "empty" && (
                                   <Button
                                     variant="outline"
                                     size="sm"
@@ -612,10 +618,11 @@ function GestaoCreditosAdminPage() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="ALL">Todos os tipos</SelectItem>
-                        <SelectItem value="PURCHASE_APPROVED">Liberação (+12h)</SelectItem>
-                        <SelectItem value="RESERVATION_USAGE">Uso em Reserva</SelectItem>
-                        <SelectItem value="CANCELLATION_REFUND">Estorno</SelectItem>
-                        <SelectItem value="PACKAGE_EXPIRED">Expiração</SelectItem>
+                        <SelectItem value="CREDITO_PACOTE">Liberação (+12h)</SelectItem>
+                        <SelectItem value="USO_RESERVA">Uso em Reserva</SelectItem>
+                        <SelectItem value="ESTORNO_CANCELAMENTO">Estorno</SelectItem>
+                        <SelectItem value="AJUSTE_EDICAO">Ajuste de Edição</SelectItem>
+                        <SelectItem value="EXPIRACAO">Expiração</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -678,7 +685,7 @@ function GestaoCreditosAdminPage() {
                   <>
                     <div className="space-y-2.5">
                       {txList.map((tx) => {
-                        const isPositive = tx.hoursDelta > 0;
+                        const isPositive = tx.amount > 0;
                         return (
                           <div
                             key={tx.id}
@@ -696,24 +703,15 @@ function GestaoCreditosAdminPage() {
                                     <Building2 className="size-3" /> {tx.unitName}
                                   </Badge>
                                 )}
-                                {tx.roomName && (
-                                  <Badge variant="secondary" className="gap-1">
-                                    <DoorOpen className="size-3" /> {tx.roomName}
-                                  </Badge>
-                                )}
                               </div>
 
                               <p className="text-sm text-foreground">{tx.description}</p>
 
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                                 <span>Registrado em: {formatDateTime(tx.createdAt)}</span>
-                                {tx.reservationDate && (
-                                  <span>
-                                    Reserva: <strong>{formatarData(tx.reservationDate)}</strong>
-                                    {tx.reservationStartTime && tx.reservationEndTime
-                                      ? ` (${tx.reservationStartTime}–${tx.reservationEndTime})`
-                                      : ""}
-                                  </span>
+                                {tx.reservationId && <span>Reserva #{tx.reservationId}</span>}
+                                {tx.performedByName && (
+                                  <span>Responsável: {tx.performedByName}</span>
                                 )}
                                 <span>Pacote #{tx.packageId}</span>
                               </div>
@@ -727,7 +725,7 @@ function GestaoCreditosAdminPage() {
                                     : "text-destructive"
                                 }`}
                               >
-                                {isPositive ? `+${tx.hoursDelta}h` : `${tx.hoursDelta}h`}
+                                {isPositive ? `+${tx.amount}h` : `${tx.amount}h`}
                               </span>
                               <span className="text-xs text-muted-foreground">
                                 Saldo do pacote após: <strong>{tx.balanceAfter}h</strong>
@@ -881,13 +879,18 @@ function GestaoCreditosAdminPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="motivo-rejeicao">Motivo da rejeição (opcional)</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="motivo-rejeicao">Motivo da rejeição (opcional)</Label>
+                  <span className="text-[11px] text-muted-foreground">
+                    {motivoRejeicao.length}/300
+                  </span>
+                </div>
                 <Textarea
                   id="motivo-rejeicao"
                   value={motivoRejeicao}
                   onChange={(e) => setMotivoRejeicao(e.target.value)}
                   placeholder="Ex.: Comprovante ilegível ou valor divergente do pacote de 12 horas."
-                  maxLength={500}
+                  maxLength={300}
                 />
               </div>
             </div>

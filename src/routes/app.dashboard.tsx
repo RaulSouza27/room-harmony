@@ -408,6 +408,11 @@ function DashboardPage() {
                         <p className="truncate text-xs text-muted-foreground">
                           {formatarData(r.data)} · {r.hora_inicio}–{r.hora_fim}
                         </p>
+                        {r.status === "negada" && r.motivo_negacao ? (
+                          <p className="mt-1 text-xs text-destructive">
+                            Motivo da recusa: {r.motivo_negacao}
+                          </p>
+                        ) : null}
                       </div>
                       <StatusBadge status={r.status} />
                     </li>

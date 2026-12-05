@@ -450,9 +450,11 @@ function MeusCreditosPage() {
                           </div>
                         )}
 
-                        {pkg.status === "REJECTED" && pkg.rejectionReason && (
+                        {pkg.status === "REJECTED" && (
                           <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
-                            <strong>Motivo da rejeição:</strong> {pkg.rejectionReason}
+                            <strong>Motivo da rejeição:</strong>{" "}
+                            {pkg.rejectionReason ||
+                              "Solicitação rejeitada pela administração (sem motivo especificado)."}
                           </div>
                         )}
 
