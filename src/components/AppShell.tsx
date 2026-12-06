@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   MessageSquareWarning,
   Sparkles,
+  Coins,
 } from "lucide-react";
 import { useState, useMemo, useEffect, type ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,7 +26,12 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ChangelogDialog } from "@/components/ChangelogDialog";
 import { useAuth } from "@/contexts/AuthContext";
-import { useExpiringAlerts, useReservasPendentesCount, useCompleteTour } from "@/hooks/useApi";
+import {
+  useExpiringAlerts,
+  useReservasPendentesCount,
+  useCompleteTour,
+  useCreditPackageStats,
+} from "@/hooks/useApi";
 import { DEFAULT_PASSWORD } from "@/config/api";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -53,6 +59,8 @@ export function AppShell({
   const [openMobile, setOpenMobile] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const creditStatsQ = useCreditPackageStats(isAdmin);
+  const pacotesPendentes = creditStatsQ.data?.pending ?? 0;
   const pendentes = useReservasPendentesCount(isAdmin);
   const { data: expiringAlerts = [] } = useExpiringAlerts(
     !isAdmin ? user?.id : undefined,
@@ -75,6 +83,7 @@ export function AppShell({
         { to: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
         { to: "/app/agenda", label: "Agenda geral", icon: CalendarDays },
         { to: "/app/aprovacoes", label: "Aprovações", icon: ClipboardList, badge: pendentes },
+        { to: "/app/gestao-creditos", label: "Pacotes de crédito", icon: Coins, badge: pacotesPendentes },
         { to: "/app/reservas", label: "Todas as reservas", icon: CalendarCheck },
         { to: "/app/profissionais", label: "Profissionais", icon: Users },
         { to: "/app/profissoes", label: "Profissões", icon: Briefcase },
@@ -91,6 +100,7 @@ export function AppShell({
         { to: "/app/solicitar", label: "Solicitar reserva", icon: CalendarPlus },
         { to: "/app/minhas-reservas", label: "Minhas reservas", icon: CalendarCheck, badge: expiringAlerts.length },
         { to: "/app/ouvidoria", label: "Fale Conosco", icon: MessageSquareWarning },
+        { to: "/app/creditos", label: "Meus créditos", icon: Coins },
         { to: "/app/perfil", label: "Meu perfil", icon: UserRound },
       ];
 
@@ -271,6 +281,15 @@ function TourOverlay() {
             ]
           },
           {
+            to: "/app/gestao-creditos",
+            title: "Gestão de Pacotes de Crédito",
+            description: "Central de aprovação de pacotes de 12 horas e auditoria do extrato de créditos dos locatários.",
+            actions: [
+              "Analise comprovantes de pagamento e aprove ou rejeite solicitações de pacotes de 12h (validade de 30 dias).",
+              "Acompanhe o saldo restante, validade e extrato completo de débitos, estornos e expirações por profissional e unidade."
+            ]
+          },
+          {
             to: "/app/reservas",
             title: "Todas as Reservas da Clínica",
             description: "Listagem completa e gestão avançada de todos os agendamentos registrados.",
@@ -403,6 +422,15 @@ function TourOverlay() {
             actions: [
               "Envie sua mensagem de forma Identificada ou 100% Anônima para a administração da clínica.",
               "Nos envios identificados, acompanhe o andamento e leia a Resposta / Parecer da Administração diretamente nesta tela."
+            ]
+          },
+          {
+            to: "/app/creditos",
+            title: "Meus Créditos (Pacotes de 12h)",
+            description: "Compre pacotes pré-pagos de 12 horas por unidade para reservar salas com aprovação imediata.",
+            actions: [
+              "Solicite novos pacotes de 12 horas anexando o comprovante de pagamento (validade de 30 dias após aprovação).",
+              "Consulte seu saldo disponível por unidade e o extrato detalhado de usos e estornos automáticos."
             ]
           },
           {
