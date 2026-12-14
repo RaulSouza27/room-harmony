@@ -253,9 +253,9 @@ function TourOverlay() {
           {
             to: "/app/dashboard",
             title: "Painel Geral (Dashboard)",
-            description: "Esta é a tela principal de controle da clínica. Nela você tem um panorama rápido das operações diárias e alertas de vencimento.",
+            description: "Esta é a tela principal de controle da clínica. Nela você tem um panorama rápido das operações diárias, pacotes de crédito e alertas de vencimento.",
             actions: [
-              "Acompanhe o total de salas ativas, pendências e reservas futuras.",
+              "Acompanhe o total de salas ativas, pendências de reservas, pacotes de crédito em aberto (com atalho direto para aprovação) e reservas futuras.",
               "Monitore reservas recorrentes (Hora Fixa e Turno) próximas da expiração e avise os locatários pelo WhatsApp.",
               "Consulte o botão 'Novidades' no topo para ver o Changelog exclusivo de administradores."
             ]
@@ -283,10 +283,11 @@ function TourOverlay() {
           {
             to: "/app/gestao-creditos",
             title: "Gestão de Pacotes de Crédito",
-            description: "Central de aprovação de pacotes de 12 horas e auditoria do extrato de créditos dos locatários.",
+            description: "Central completa para aprovação de pacotes de 12 horas e auditoria do extrato geral de créditos dos locatários.",
             actions: [
-              "Analise comprovantes de pagamento e aprove ou rejeite solicitações de pacotes de 12h (validade de 30 dias).",
-              "Acompanhe o saldo restante, validade e extrato completo de débitos, estornos e expirações por profissional e unidade."
+              "Acompanhe os indicadores de solicitações Pendentes, Pacotes Aprovados, Rejeitados e Expirados no topo da tela.",
+              "Clique em 'Ver Comprovante' para conferir o pagamento anexado pelo locatário e aprove (liberando 12 horas válidas por 30 dias na unidade vinculada) ou rejeite informando o motivo.",
+              "Consulte a aba 'Extrato Geral de Uso' com filtros por locatário, unidade, tipo de movimentação (Liberação, Uso em Reserva, Estorno, Ajuste de Edição e Expiração) e período."
             ]
           },
           {
@@ -294,8 +295,8 @@ function TourOverlay() {
             title: "Todas as Reservas da Clínica",
             description: "Listagem completa e gestão avançada de todos os agendamentos registrados.",
             actions: [
-              "Filtre reservas por unidade, sala, profissional, tipo (Avulsa, Fixa, Turno, Especial), data ou status.",
-              "Selecione várias reservas para cancelar ou excluir em lote com apenas um clique.",
+              "Filtre reservas por unidade, sala, profissional, tipo (Avulsa, Fixa, Turno, Especial), data ou status e identifique reservas pagas com Crédito.",
+              "Selecione várias reservas para cancelar ou excluir em lote — o cancelamento de reservas com crédito estorna automaticamente as horas ao pacote do locatário.",
               "Transfira horas específicas de um turno de administrador para qualquer locatário."
             ]
           },
@@ -360,8 +361,8 @@ function TourOverlay() {
             title: "Histórico de Auditoria",
             description: "Monitoramento e rastreabilidade completa de todas as operações administrativas e de agendamento.",
             actions: [
-              "Consulte quem solicitou cada reserva, quem aprovou/negou, transferências de turno e alterações cadastrais.",
-              "Filtre eventos por tipo de recurso (Reservas, Usuários, Salas, Unidades, Feriados, Fale Conosco) e por ação."
+              "Consulte quem solicitou cada reserva, quem aprovou/negou, aprovações e rejeições de pacotes de crédito, transferências de turno e alterações cadastrais.",
+              "Filtre eventos por tipo de recurso (Reservas, Pacotes de Crédito, Usuários, Salas, Unidades, Feriados, Fale Conosco) e por ação."
             ]
           },
           {
@@ -380,7 +381,7 @@ function TourOverlay() {
             title: "Seu Painel Inicial",
             description: "O seu centro de controle diário como profissional na Clínica Escuta.",
             actions: [
-              "Acompanhe seus próximos atendimentos e o resumo das suas reservas.",
+              "Acompanhe seus próximos atendimentos, o resumo das suas reservas e seu saldo de créditos ativos por unidade (com validade de cada pacote de 12h).",
               "Receba alertas automáticos quando suas reservas de Hora Fixa ou Turno estiverem próximas de expirar e renove em 1 clique.",
               "Clique em 'Novidades' no topo da tela para conferir as melhorias liberadas para você."
             ]
@@ -392,27 +393,27 @@ function TourOverlay() {
             actions: [
               "Selecione a unidade desejada para carregar os consultórios e horários disponíveis.",
               "Alterne entre as visões de Dia, Mês e Ano para planejar seus atendimentos.",
-              "Clique diretamente em um horário livre para abrir a solicitação já preenchida."
+              "Clique diretamente em um horário livre para abrir a solicitação já preenchida — podendo pagar com comprovante ou usando seus créditos disponíveis naquela unidade."
             ]
           },
           {
             to: "/app/solicitar",
             title: "Formulário de Solicitação",
-            description: "Área para requisitar reservas de salas de forma rápida e validada.",
+            description: "Área para requisitar reservas de salas de forma rápida, com pagamento avulso ou via créditos.",
             actions: [
               "Escolha o tipo de reserva: Hora Avulsa (1h), Hora Avulsa Fixa (mensal) ou Turno (4h anual).",
-              "Anexe a imagem do comprovante de pagamento diretamente na solicitação.",
-              "Consulte fotos e detalhes da estrutura do consultório selecionado antes de confirmar."
+              "Pague com Créditos (na Hora Avulsa): se possuir saldo válido na unidade para a data escolhida, ative o uso de créditos para reservar 1 ou mais horas consecutivas com aprovação automática e imediata, sem anexar comprovante.",
+              "Para reservas sem créditos, anexe a imagem do comprovante de pagamento e confira fotos e estrutura da sala antes de confirmar."
             ]
           },
           {
             to: "/app/minhas-reservas",
             title: "Minhas Reservas",
-            description: "O seu painel completo de acompanhamento, renovação e gestão de horários.",
+            description: "O seu painel completo de acompanhamento, edição de reservas com crédito, renovação e gestão de horários.",
             actions: [
-              "Acompanhe o status das suas reservas (Aprovadas, Pendentes, A Reagendar ou Canceladas).",
-              "Selecione várias reservas ao mesmo tempo para cancelar ou solicitar cancelamento em massa (> 24h).",
-              "Reagende facilmente reservas atingidas por feriados sem precisar enviar novo comprovante."
+              "Acompanhe o status das suas reservas (Aprovadas, Pendentes, A Reagendar, Negadas com motivo ou Canceladas) e identifique as feitas com Crédito.",
+              "Em reservas feitas com créditos (> 24h de antecedência), edite horário, sala ou duração com ajuste automático de saldo, ou cancele diretamente com estorno automático dos créditos ao pacote.",
+              "Selecione várias reservas ao mesmo tempo para cancelar em massa (> 24h) ou reagende reservas atingidas por feriados sem precisar enviar novo comprovante."
             ]
           },
           {
@@ -427,10 +428,11 @@ function TourOverlay() {
           {
             to: "/app/creditos",
             title: "Meus Créditos (Pacotes de 12h)",
-            description: "Compre pacotes pré-pagos de 12 horas por unidade para reservar salas com aprovação imediata.",
+            description: "Adquira pacotes pré-pagos de 12 horas por unidade para reservar salas com aprovação automática e acompanhe todo o seu histórico.",
             actions: [
-              "Solicite novos pacotes de 12 horas anexando o comprovante de pagamento (validade de 30 dias após aprovação).",
-              "Consulte seu saldo disponível por unidade e o extrato detalhado de usos e estornos automáticos."
+              "Clique em 'Comprar Pacote (12h)', selecione a unidade exclusiva de uso e anexe o comprovante; após aprovação da administração, você recebe 12 horas válidas por 30 dias corridos.",
+              "Acompanhe cada solicitação (Pendente, Aprovado com barra de saldo e validade, Rejeitado com o motivo informado pela administração ou Expirado) e reveja o comprovante enviado.",
+              "Use a aba 'Extrato de Créditos' para filtrar e conferir todas as compras, usos em reservas, devoluções por cancelamento, ajustes de edição e expirações."
             ]
           },
           {
@@ -450,7 +452,7 @@ function TourOverlay() {
     return saved ? Number(saved) : 0;
   });
 
-  const currentStep = steps[currentStepIndex] || steps[0];
+  const currentStep = steps[currentStepIndex] ?? steps[0]!;
 
   // Lock navigation to the current step
   useEffect(() => {
@@ -463,9 +465,11 @@ function TourOverlay() {
   const handleNext = async () => {
     if (currentStepIndex < steps.length - 1) {
       const nextIndex = currentStepIndex + 1;
+      const nextStep = steps[nextIndex];
+      if (!nextStep) return;
       localStorage.setItem("clinica-salas-tour-step", String(nextIndex));
       setCurrentStepIndex(nextIndex);
-      navigate({ to: steps[nextIndex].to });
+      navigate({ to: nextStep.to });
     } else {
       if (!user) return;
       try {
