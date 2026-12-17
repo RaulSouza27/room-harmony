@@ -564,7 +564,7 @@ function ProfissionalDialog({
                 id="endereco"
                 value={endereco}
                 onChange={(e) => setEndereco(e.target.value)}
-                maxLength={50}
+                maxLength={150}
                 placeholder="Rua, número, complemento"
               />
             </div>
