@@ -27,6 +27,7 @@ import type { Reserva, Sala, Unidade, User, Recorrencia, ReservaStatus } from "@
 import { CalendarOff, Check, ChevronDown, Coins, Loader2, Search, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatarData, isReservaEspecial } from "@/lib/format";
+import { PixKeyDisplay } from "@/components/PixKeyDisplay";
 import { toast } from "sonner";
 
 interface Props {
@@ -552,6 +553,7 @@ export function ReservaFormDialog({
                     {s.descricao ? (
                       <p className="text-xs text-muted-foreground leading-relaxed">{s.descricao}</p>
                     ) : null}
+                    {s.pix_key ? <PixKeyDisplay pixKey={s.pix_key} /> : null}
                     {s.fotos && s.fotos.length > 0 ? (
                       <div className="grid grid-cols-4 gap-2 mt-1">
                         {s.fotos.map((foto, index) => (
@@ -873,6 +875,13 @@ export function ReservaFormDialog({
               <p className="text-xs text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40 p-2.5 rounded-lg border border-amber-200/50 dark:border-amber-900/50">
                 ⚠️ A reserva só é feita mediante a apresentação do comprovante de pagamento.
               </p>
+
+              {selectedRoom?.pix_key ? (
+                <PixKeyDisplay
+                  pixKey={selectedRoom.pix_key}
+                  label="Chave PIX da sala para pagamento"
+                />
+              ) : null}
 
               {comprovante ? (
                 <div className="relative border border-border rounded-lg p-2 bg-muted/10">
