@@ -199,6 +199,7 @@ export async function listSalas(): Promise<Sala[]> {
                     unidade_id: String(item.unitId),
                     nome: item.name,
                     descricao: item.description || '',
+                    pix_key: item.pixKey || '',
                     status: item.status ? 'ativa' : 'inativa',
                     fotos: item.photos || [],
                     photoCount: item.photoCount ?? (item.photos?.length || 0),
@@ -218,6 +219,7 @@ export async function getSala(id: string): Promise<Sala> {
     unidade_id: String(data.unitId),
     nome: data.name,
     descricao: data.description || '',
+    pix_key: data.pixKey || '',
     status: data.status ? 'ativa' : 'inativa',
     fotos: data.photos || [],
     photoCount: data.photoCount ?? (data.photos?.length || 0),
@@ -250,6 +252,7 @@ export async function saveSala(input: Omit<Sala, 'id'>&
     status: input.status === 'ativa',
     description: input.descricao,
     comments: '',
+    pixKey: input.pix_key ?? '',
     photos: input.fotos || [],
   };
 
@@ -270,6 +273,7 @@ export async function saveSala(input: Omit<Sala, 'id'>&
     unidade_id: String(data.unitId),
     nome: data.name,
     descricao: data.description || '',
+    pix_key: data.pixKey || '',
     status: data.status ? 'ativa' : 'inativa',
     fotos: data.photos || [],
     photoCount: data.photoCount ?? (data.photos?.length || 0),

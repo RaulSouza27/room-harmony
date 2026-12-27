@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ArrowRightLeft, Building2, Calendar, CalendarDays, CalendarRange, Eye, FileText, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AvailabilityGrid, type SlotInfo } from "@/components/AvailabilityGrid";
+import { PixKeyDisplay } from "@/components/PixKeyDisplay";
 import { MonthlyCalendarView } from "@/components/MonthlyCalendarView";
 import { YearlyCalendarView } from "@/components/YearlyCalendarView";
 import {
@@ -449,6 +450,12 @@ function AgendaPage() {
                   </div>
                 ) : null}
               </dl>
+              {salas.find((s) => s.id === detalhe.sala_id)?.pix_key ? (
+                <PixKeyDisplay
+                  pixKey={salas.find((s) => s.id === detalhe.sala_id)?.pix_key}
+                  label="Chave PIX da Sala"
+                />
+              ) : null}
               {detalhe.comprovante && detalhe.comprovante !== "empty" ? (
                 <div className="mt-3 border-t border-border pt-3 flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">

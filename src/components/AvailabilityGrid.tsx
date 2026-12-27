@@ -6,6 +6,7 @@ import { useHolidays } from "@/hooks/useApi";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatRecorrencia, isReservaEspecial } from "@/lib/format";
 import { CalendarOff } from "lucide-react";
+import { PixKeyDisplay } from "@/components/PixKeyDisplay";
 
 export type SlotInfo =
   | { tipo: "livre"; sala: Sala; hora: string }
@@ -193,6 +194,7 @@ export function AvailabilityGrid({
                   <span className="block truncate text-[11px] font-normal text-muted-foreground">
                     {nomeUnidade(sala.unidade_id)}
                   </span>
+                  {sala.pix_key ? <PixKeyDisplay pixKey={sala.pix_key} compact /> : null}
                 </th>
               ))}
             </tr>
@@ -284,6 +286,7 @@ export function AvailabilityGrid({
               <p className="text-sm font-semibold text-card-foreground">{sala.nome}</p>
               <span className="text-xs text-muted-foreground">{nomeUnidade(sala.unidade_id)}</span>
             </div>
+            {sala.pix_key ? <PixKeyDisplay pixKey={sala.pix_key} compact className="mb-2" /> : null}
             {sala.status !== "ativa" ? (
               <p className="rounded-md bg-red-500/15 border border-red-500/30 px-3 py-2 text-xs text-red-700 dark:text-red-300">
                 {isAdmin ? "Sala inativa" : "Indisponível"}

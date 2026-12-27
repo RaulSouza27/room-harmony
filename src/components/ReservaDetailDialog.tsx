@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/common";
+import { PixKeyDisplay } from "@/components/PixKeyDisplay";
 import { ReceiptViewerDialog } from "@/components/ReceiptViewerDialog";
 import { AprovacaoActions } from "@/components/ReservaActions";
 import { useAuth } from "@/contexts/AuthContext";
@@ -220,6 +221,12 @@ export function ReservaDetailDialog({
                   </div>
                 ) : null}
               </div>
+
+              {sala?.pix_key ? (
+                <div className="mt-4 pt-3 border-t border-border/40">
+                  <PixKeyDisplay pixKey={sala.pix_key} label="Chave PIX da Sala" />
+                </div>
+              ) : null}
 
               {reserva.observacoes ? (
                 <div className="mt-4 pt-3 border-t border-border/40">

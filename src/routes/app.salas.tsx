@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Eye, Images, Loader2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PixKeyDisplay } from "@/components/PixKeyDisplay";
 import { handleDownloadReceipt } from "@/components/ReceiptViewerDialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -138,6 +139,7 @@ function SalasPage() {
                         {statusLabel[s.status]}
                       </Badge>
                     </div>
+                    {s.pix_key ? <PixKeyDisplay pixKey={s.pix_key} className="mt-3" /> : null}
                   </div>
                 </div>
                 <div className="p-4 pt-0 flex items-center justify-between gap-2">
@@ -272,6 +274,10 @@ function RoomPhotoViewerDialog({
           ) : null}
         </div>
 
+        {sala.pix_key ? (
+          <PixKeyDisplay pixKey={sala.pix_key} className="w-full mb-2" />
+        ) : null}
+
         <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black/90 flex items-center justify-center min-h-[340px]">
           {loading && !currentPhoto ? (
             <div className="flex flex-col items-center justify-center text-white/70 gap-2">
@@ -369,6 +375,7 @@ function SalaDialog({
   const [nome, setNome] = useState("");
   const [unidadeId, setUnidadeId] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [pixKey, setPixKey] = useState("");
   const [status, setStatus] = useState<SalaStatus>("ativa");
   const [fotos, setFotos] = useState<string[]>(["", "", "", ""]);
 
@@ -377,6 +384,7 @@ function SalaDialog({
     setNome(sala?.nome ?? "");
     setUnidadeId(sala?.unidade_id ?? unidades[0]?.id ?? "");
     setDescricao(sala?.descricao ?? "");
+    setPixKey(salaDetail?.pix_key ?? sala?.pix_key ?? "");
     setStatus(sala?.status ?? "ativa");
 
     const existingFotos = salaDetail?.fotos ?? sala?.fotos ?? [];
@@ -430,6 +438,19 @@ function SalaDialog({
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Ex: Sala com divã, ar-condicionado..."
               maxLength={255}
+            />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="pix-key">Chave PIX</Label>
+              <span className="text-[11px] text-muted-foreground">{pixKey.length}/80</span>
+            </div>
+            <Input
+              id="pix-key"
+              value={pixKey}
+              onChange={(e) => setPixKey(e.target.value)}
+              placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+              maxLength={80}
             />
           </div>
           <div className="space-y-2">
@@ -526,6 +547,7 @@ function SalaDialog({
                 nome: nome.trim(),
                 unidade_id: unidadeId,
                 descricao: descricao.trim(),
+                pix_key: pixKey.trim(),
                 status,
                 fotos: fotos.filter((f) => f !== ""),
               });

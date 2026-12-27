@@ -49,6 +49,7 @@ export interface Sala {
   nome: string;
   unidade_id: string;
   descricao: string;
+  pix_key?: string;
   status: SalaStatus;
   fotos: string[];
   photoCount?: number;
